@@ -10,6 +10,9 @@
 <meta name="theme-color" content="#0f1846">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Bouncing Blast</title>
 <style>
@@ -108,7 +111,8 @@ function resize() {
   C.width = Math.round(W * DPR); C.height = Math.round(H * DPR);
   C.style.width = W + 'px'; C.style.height = H + 'px';
   readSafe();
-  U = Math.min(W, H) / 100;
+  // size unit from screen area, so iPads (wider, shorter) get the same room to play as phones
+  U = Math.min(Math.sqrt(W * H) / 147, Math.min(W, H) / 75);
   layout();
   if (ball) { lvl.shots++; lvl.used--; ball = null; } // rotation mid-shot: give the ball back
 }
