@@ -1,6 +1,6 @@
 {
-  "name": "Bounce Blast",
-  "short_name": "Bounce Blast",
+  "name": "Bouncing Blast",
+  "short_name": "Bouncing Blast",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

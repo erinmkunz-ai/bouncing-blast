@@ -1,4 +1,4 @@
-# Bounce Blast
+# Bouncing Blast
 
 A one-finger ricochet game for little kids. Drag to aim, let go to fire, and bounce the ball off walls to pop the smiley friends. Levels keep going forever and slowly get harder: walls, hiding friends, moving friends, helmets, and cages opened by buttons and levers.
 

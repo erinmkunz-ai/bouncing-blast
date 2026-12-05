@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bounce Blast">
+<meta name="apple-mobile-web-app-title" content="Bouncing Blast">
 <meta name="theme-color" content="#0f1846">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Bounce Blast</title>
+<title>Bouncing Blast</title>
 <style>
   html, body {
     margin: 0; height: 100%; overflow: hidden; background: #142057;
@@ -32,7 +32,7 @@
 <script>
 'use strict';
 // ------------------------------------------------------------------
-//  Bounce Blast — a one-finger ricochet game for little hands
+//  Bouncing Blast — a one-finger ricochet game for little hands
 // ------------------------------------------------------------------
 const C = document.getElementById('c'), X = C.getContext('2d'), probe = document.getElementById('safe');
 const TAU = Math.PI * 2;
@@ -852,10 +852,15 @@ function drawMenu() {
     drawTarget(fake);
   }
   const ty = H * 0.42;
-  const title = 'Bounce Blast';
-  const size = Math.min(W / 7, 16 * U);
+  const title = 'Bouncing Blast';
+  let size = Math.min(W / 7, 16 * U);
   X.font = `900 ${size}px "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif`;
-  const tw = X.measureText(title).width;
+  let tw = X.measureText(title).width;
+  if (tw > W * 0.9) { // shrink to fit narrow screens
+    size *= W * 0.9 / tw;
+    X.font = `900 ${size}px "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif`;
+    tw = X.measureText(title).width;
+  }
   let cx = W / 2 - tw / 2;
   for (let i = 0; i < title.length; i++) {
     const ch = title[i], w = X.measureText(ch).width;
