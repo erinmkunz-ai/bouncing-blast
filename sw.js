@@ -1,7 +1,7 @@
 // Bouncing Blast service worker — keeps everything cached so the game works offline.
 // Pages: try the network first (so updates arrive), fall back to the cache when offline.
 // Other files: cache first.
-const CACHE = 'bouncing-blast-v6';
+const CACHE = 'bouncing-blast-v7';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-152.png', './icon-167.png', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
