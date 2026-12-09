@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta id="vp" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+  // Home-screen app: draw edge to edge (the game pads itself around the notch / Dynamic Island).
+  // Browser tab: let Safari keep the page below the status bar so nothing hides under it.
+  (function () {
+    var app = navigator.standalone === true ||
+      (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+    if (!app) document.getElementById('vp').setAttribute('content',
+      'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,7 +27,8 @@
 <title>Bouncing Blast</title>
 <style>
   html, body {
-    margin: 0; height: 100%; overflow: hidden; background: #142057;
+    margin: 0; padding: 0; position: fixed; inset: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #0f1846;
     touch-action: none; -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
@@ -132,7 +143,12 @@ function readSafe() {
 }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 3);
-  W = window.innerWidth; H = window.innerHeight;
+  const vv = window.visualViewport;
+  const nw = Math.round(vv && vv.scale === 1 ? vv.width : window.innerWidth);
+  const nh = Math.round(vv && vv.scale === 1 ? vv.height : window.innerHeight);
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  if (nw === W && nh === H && C.width === Math.round(W * DPR)) { readSafe(); layout(); return; } // nothing changed
+  W = nw; H = nh;
   C.width = Math.round(W * DPR); C.height = Math.round(H * DPR);
   C.style.width = W + 'px'; C.style.height = H + 'px';
   readSafe();
@@ -614,6 +630,9 @@ document.addEventListener('touchend', () => sfx.unlock(), { passive: true });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('resize', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+window.addEventListener('scroll', () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); });
+window.addEventListener('pageshow', () => setTimeout(resize, 50));
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 // ---------------- drawing helpers ----------------
