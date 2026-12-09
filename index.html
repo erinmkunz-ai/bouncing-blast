@@ -101,6 +101,43 @@ const sfx = {
   relock() { this.tone(520, 300, 0.18, 'square', 0.07); },
   tap() { this.tone(600, 900, 0.07, 'sine', 0.15); },
 };
+// ---------------- haptics ----------------
+// Android: the standard vibration API.
+// iPhone (iOS 18+): Safari has no vibration API, but toggling a hidden
+// switch control makes the phone play its built-in haptic "tick".
+const haptic = (() => {
+  const canVibrate = typeof navigator.vibrate === 'function';
+  let sw = null, lastBounce = 0;
+  function tick() {
+    try {
+      if (!sw) {
+        const id = 'hapticSwitch';
+        const input = document.createElement('input');
+        input.type = 'checkbox'; input.id = id; input.setAttribute('switch', ''); input.tabIndex = -1;
+        const label = document.createElement('label');
+        label.htmlFor = id; label.setAttribute('aria-hidden', 'true');
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;';
+        wrap.appendChild(input); wrap.appendChild(label); document.body.appendChild(wrap);
+        sw = label;
+      }
+      sw.click();
+    } catch (e) {}
+  }
+  function play(pattern, taps) {
+    try { if (canVibrate) navigator.vibrate(pattern); else taps.forEach(ms => setTimeout(tick, ms)); } catch (e) {}
+  }
+  return {
+    bounce() {                                   // small tap; skip rapid repeats so it never buzzes nonstop
+      const now = performance.now(); if (now - lastBounce < 70) return; lastBounce = now;
+      play(12, [0]);
+    },
+    pop()   { lastBounce = performance.now(); play([35, 35, 45], [0, 70, 140]); },   // bigger: triple tap
+    clank() { lastBounce = performance.now(); play([20, 30, 20], [0, 70]); },        // helmet hit: double tap
+    click() { play(15, [0]); },                                                       // button / lever
+  };
+})();
+
 // Spoken cheers use Apple's "Samantha" voice (best quality version if installed),
 // falling back to another natural-sounding English voice.
 let voice = null, speechReady = false;
@@ -457,7 +494,7 @@ function hitSwitch(s) {
   if (lvl.relock) s.offAt = time + lvl.relock;
   if (s.on) { sfx.bounce(2); return; }
   s.on = true;
-  sfx.unlock_();
+  sfx.unlock_(); haptic.click();
   burst(s.x, s.y, s.color, 16, 0.7);
   popups.push({ x: s.x, y: s.y - s.r, text: 'Click!', t: 0 });
   for (const t of lvl.targets) if (t.alive && t.lock === lvl.switches.indexOf(s)) {
@@ -497,7 +534,7 @@ function stepBall(dt) {
       if (t.hp > 1) { // armored: clank and bounce
         t.hp--; t.hit = 1;
         bounceCircle(b, t.x, t.y, t.r);
-        sfx.clank(); burst(t.x, t.y, '#dfe6ff', 14, 0.7);
+        sfx.clank(); haptic.clank(); burst(t.x, t.y, '#dfe6ff', 14, 0.7);
         bounced = true;
       } else {
         popTarget(t);
@@ -507,6 +544,7 @@ function stepBall(dt) {
       b.b++;
       if (b.b > lvl.maxB) { endBall(); return; }
       sfx.bounce(b.b);
+      haptic.bounce();
     }
     if (!ball) return;
   }
@@ -520,6 +558,7 @@ function popTarget(t) {
   t.alive = false;
   ball.combo++;
   sfx.pop(ball.combo);
+  haptic.pop();
   burst(t.x, t.y, t.color, 26, 1);
   burst(t.x, t.y, '#ffffff', 10, 0.6);
   popups.push({ x: t.x, y: t.y, text: ball.combo > 1 ? CHEERS[Math.min(ball.combo + 1, CHEERS.length - 1)] : CHEERS[Math.floor(Math.random() * 3)], t: 0, big: ball.combo > 1 });
